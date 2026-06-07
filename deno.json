@@ -1,0 +1,18 @@
+{
+  "tasks": {
+    "dev": "deno run --watch --allow-net --allow-env --allow-read --allow-sys --unstable-kv server.ts",
+    "start": "deno run --allow-net --allow-env --allow-read --allow-sys --unstable-kv server.ts",
+    "check": "deno check server.ts"
+  },
+  "imports": {
+    "agent-do": "npm:agent-do@^0.4.2",
+    "@ai-sdk/anthropic": "npm:@ai-sdk/anthropic@^3"
+  },
+  "fmt": {
+    "lineWidth": 100,
+    "exclude": ["**/*.html", "**/*.css"]
+  },
+  "compilerOptions": {
+    "lib": ["deno.window", "deno.unstable", "dom"]
+  }
+}

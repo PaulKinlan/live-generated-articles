@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS anchor positioning — generated article</title>
+  <link rel="stylesheet" href="/public/styles.css">
+</head>
+<body>
+<main>
+  <p class="crumbs"><a href="/">&larr; new article</a></p>
+  <header class="lede-block">
+    <p class="eyebrow">generated reference <span class="badge cached">cached render</span></p>
+    <h1>CSS anchor positioning</h1>
+    <p class="lede">A previously generated article, served statically and in order. The first visitor watched this assemble live, section by section, out of order.</p>
+  </header>
+
+    <section class="section" id="sec-intro">
+      <h2>Summary</h2>
+      <div class="body"><p>CSS anchor positioning is a CSS feature that lets you tether a positioned element to one or more other elements on the page, called anchors, so that the tethered element automatically sizes and places itself relative to its anchor. It replaces fragile JavaScript-based tooltip and popover positioning logic with declarative CSS properties and functions such as <code>anchor()</code> and <code>position-area</code>. It also includes built-in overflow handling via <code>@position-try</code>, which can flip or reposition an anchored element when it would otherwise overflow the viewport.</p></div>
+    </section>
+
+    <section class="section" id="sec-why">
+      <h2>Why it exists</h2>
+      <div class="body"><p>
+  Before CSS anchor positioning, developers who needed to position a tooltip, dropdown, popover, or similar
+  overlay relative to a trigger element had no declarative way to do so. The only options were JavaScript
+  libraries that manually calculated coordinates on every scroll and resize event, or fixed/absolute positioning
+  hacks that broke whenever the page layout changed. These approaches were fragile, expensive to maintain, and
+  caused visual glitches such as overlays appearing off-screen or failing to follow their trigger during scroll.
+  The browser also had no awareness of the relationship between the trigger and the overlay, making accessibility
+  and overflow handling difficult. CSS anchor positioning was added to the platform to give the browser native,
+  declarative knowledge of that relationship, so it can automatically place and reposition an element relative
+  to an arbitrary anchor—handling viewport overflow, scroll, and layout changes without any JavaScript.
+</p></div>
+    </section>
+
+    <section class="section" id="sec-api">
+      <h2>API reference</h2>
+      <div class="body"><p>
+  CSS anchor positioning is primarily a declarative CSS feature. The API surface spans
+  several new CSS properties, two new CSS functions, one new at-rule, and a small set
+  of JavaScript interfaces that expose anchor information to script.
+</p>
+
+<h3>CSS Properties</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>anchor-name</code></td>
+      <td>Declares a <code>&lt;dashed-ident&gt;</code> name on an element, registering it as an anchor.</td>
+    </tr>
+    <tr>
+      <td><code>anchor-scope</code></td>
+      <td>Limits which descendant positioned elements can see the named anchors declared within a subtree.</td>
+    </tr>
+    <tr>
+      <td><code>position-anchor</code></td>
+      <td>Sets the default anchor for a positioned element, used when <code>anchor()</code> or <code>anchor-size()</code> is called without an explicit anchor name.</td>
+    </tr>
+    <tr>
+      <td><code>position-area</code></td>
+      <td>Places a positioned element in a named region of the 3×3 grid surrounding its default anchor without writing explicit <code>inset</code> values.</td>
+    </tr>
+    <tr>
+      <td><code>position-try-fallbacks</code></td>
+      <td>Provides an ordered list of fallback positions (try-tactic keywords or <code>@position-try</code> names) to use when the element overflows its containing block.</td>
+    </tr>
+    <tr>
+      <td><code>position-try-order</code></td>
+      <td>Controls how the browser chooses among successful fallbacks — by order (<code>normal</code>) or by the one offering the most space (<code>most-width</code>, <code>most-height</code>, <code>most-block-size</code>, <code>most-inline-size</code>).</td>
+    </tr>
+    <tr>
+      <td><code>position-try</code></td>
+      <td>Shorthand for <code>position-try-fallbacks</code> and <code>position-try-order</code>.</td>
+    </tr>
+    <tr>
+      <td><code>position-visibility</code></td>
+      <td>Controls when an anchor-positioned element is hidden — e.g. <code>anchors-hidden</code> hides it when all its anchors have scrolled out of view.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>CSS Functions</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Function</th>
+      <th>Used in</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>anchor()</code></td>
+      <td>Inset properties (<code>top</code>, <code>left</code>, <code>inset-inline-start</code>, etc.)</td>
+      <td>
+        Resolves to the position of a specified edge of an anchor element.
+        Syntax: <code>anchor( [&lt;anchor-name&gt;]? &lt;anchor-side&gt; [, &lt;fallback&gt;]? )</code>.
+        <code>&lt;anchor-side&gt;</code> accepts <code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>,
+        <code>start</code>, <code>end</code>, <code>self-start</code>, <code>self-end</code>, <code>center</code>,
+        or a <code>&lt;percentage&gt;</code>.
+      </td>
+    </tr>
+    <tr>
+      <td><code>anchor-size()</code></td>
+      <td>Sizing properties (<code>width</code>, <code>height</code>, <code>min-*</code>, <code>max-*</code>, <code>margin</code>, <code>padding</code>)</td>
+      <td>
+        Resolves to the width or height (physical or logical) of an anchor element.
+        Syntax: <code>anchor-size( [&lt;anchor-name&gt;]? &lt;anchor-size&gt; [, &lt;fallback&gt;]? )</code>.
+        <code>&lt;anchor-size&gt;</code> accepts <code>width</code>, <code>height</code>, <code>block</code>,
+        <code>inline</code>, <code>self-block</code>, <code>self-inline</code>.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>CSS At-Rule</h3>
+<dl>
+  <dt><code>@position-try &lt;dashed-ident&gt; { … }</code></dt>
+  <dd>
+    Defines a named set of positioning declarations (inset, sizing, margin, and
+    <code>position-area</code> properties) that can be referenced in
+    <code>position-try-fallbacks</code>. Only a restricted subset of properties
+    is allowed inside the block; layout-affecting properties such as
+    <code>display</code> are not permitted.
+  </dd>
+</dl>
+
+<h3>JavaScript / CSSOM Interfaces</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Interface / Member</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>CSSPositionTryRule</code></td>
+      <td>Represents a parsed <code>@position-try</code> block in the CSSOM; extends <code>CSSRule</code>.</td>
+    </tr>
+    <tr>
+      <td><code>CSSPositionTryRule.name</code></td>
+      <td>Returns the <code>&lt;dashed-ident&gt;</code> name declared on the at-rule.</td>
+    </tr>
+    <tr>
+      <td><code>CSSPositionTryRule.style</code></td>
+      <td>Returns a <code>CSSPositionTryDescriptors</code> object giving read/write access to the declarations inside the block.</td>
+    </tr>
+    <tr>
+      <td><code>HTMLElement.anchorElement</code></td>
+      <td>
+        Returns the <em>implicit anchor element</em> for the element (if one was set by the UA or another specification); not the CSS-named anchor. Only defined on certain host-language elements (e.g. popovers). Read-only.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Relevant Keywords and Value Types</h3>
+<dl>
+  <dt><code>&lt;try-tactic&gt;</code></dt>
+  <dd>
+    Built-in flip keywords usable directly in <code>position-try-fallbacks</code>:
+    <code>flip-block</code>, <code>flip-inline</code>, <code>flip-start</code>, and combinations thereof.
+  </dd>
+  <dt><code>inset-area</code> / <code>position-area</code> keywords</dt>
+  <dd>
+    A pair of span keywords chosen from the sets
+    <code>top | center | bottom | span-top | span-bottom | y-start | y-end | …</code> and
+    <code>left | center | right | span-left | span-right | x-start | x-end | …</code>,
+    plus logical equivalents, describing a cell or span of cells in the surrounding grid.
+  </dd>
+</dl></div>
+    </section>
+
+    <section class="section" id="sec-examples">
+      <h2>Examples</h2>
+      <div class="body"><p>The following examples show common patterns for positioning a tooltip, an anchored dropdown menu, and a context menu that avoids overflow.</p>
+
+<h3>Tooltip above a button</h3>
+<p>A tooltip is anchored to a button and placed above it, centered horizontally. The <code>anchor-name</code> property registers the button as an anchor, and <code>position-anchor</code> ties the tooltip to it.</p>
+<pre><code>.btn {
+  anchor-name: --my-btn;
+}
+
+.tooltip {
+  position: absolute;
+  position-anchor: --my-btn;
+
+  /* Center the tooltip horizontally over the button */
+  left: anchor(left);
+  right: anchor(right);
+  bottom: anchor(top);   /* place above the button */
+  margin-bottom: 8px;
+
+  text-align: center;
+}
+</code></pre>
+
+<h3>Dropdown menu below an input</h3>
+<p>An autocomplete suggestion list is anchored to a text input and opens directly below it, matching the input's width so the list aligns flush with both edges.</p>
+<pre><code>.search-input {
+  anchor-name: --search;
+}
+
+.suggestions {
+  position: absolute;
+  position-anchor: --search;
+
+  top: anchor(bottom);   /* start at the bottom edge of the input */
+  left: anchor(left);
+  right: anchor(right);  /* match input width */
+  margin-top: 4px;
+
+  background: white;
+  border: 1px solid #ccc;
+  list-style: none;
+  padding: 0;
+  margin-inline: 0;
+}
+</code></pre>
+
+<h3>Context menu with overflow fallback</h3>
+<p>A right-click context menu tries to open to the right of the cursor target, but flips to the left if there is not enough viewport space, using <code>@position-try</code> and <code>position-try-fallbacks</code>.</p>
+<pre><code>.target {
+  anchor-name: --ctx-target;
+}
+
+.context-menu {
+  position: absolute;
+  position-anchor: --ctx-target;
+
+  /* Preferred: open to the right */
+  top: anchor(top);
+  left: anchor(right);
+  margin-left: 4px;
+
+  /* Try flipping to the left if it overflows */
+  position-try-fallbacks: --flip-left;
+}
+
+@position-try --flip-left {
+  left: unset;
+  right: anchor(left);
+  margin-left: 0;
+  margin-right: 4px;
+}
+</code></pre></div>
+    </section>
+
+    <section class="section" id="sec-implementation">
+      <h2>In Chrome</h2>
+      <div class="body"><p>
+  CSS anchor positioning shipped in Chrome as a stable, unflagged feature in
+  <strong>Chrome 125</strong> (released May 2024). No origin trial or flag is
+  required to use it. The feature was developed under the
+  <code>Experimental Web Platform features</code> flag during earlier cycles,
+  but that flag is no longer needed for any part of the specification that
+  landed in 125.
+</p>
+
+<p>
+  The following properties and at-rules are included in the Chrome 125 release:
+</p>
+
+<ul>
+  <li><code>anchor-name</code> — declares an element as an anchor</li>
+  <li><code>position-anchor</code> — associates a positioned element with a named anchor</li>
+  <li><code>anchor()</code> — resolves to a length relative to an anchor's edge</li>
+  <li><code>anchor-size()</code> — resolves to an anchor's width or height</li>
+  <li><code>@position-try</code> — defines alternate positioning rules for overflow avoidance</li>
+  <li><code>position-try-fallbacks</code> (previously drafted as <code>position-try-options</code>) — lists the fallback order</li>
+  <li><code>position-try-order</code> — controls which fallback is preferred</li>
+  <li><code>position-visibility</code> — hides the positioned element when its anchor scrolls out of view</li>
+  <li><code>inset-area</code> / <code>position-area</code> — grid-based shorthand for common anchor placements (note: the property was renamed from <code>inset-area</code> to <code>position-area</code> in the spec; Chrome 125 shipped the older name, with <code>position-area</code> added in a subsequent minor update)</li>
+</ul>
+
+<p>
+  <strong>Known limitations in Chrome's implementation:</strong>
+</p>
+
+<ul>
+  <li>Anchor positioning only works when both the anchor and the positioned element share the same scroll container, or the positioned element is in the top layer. Anchoring across unrelated scroll containers is not supported.</li>
+  <li>The <code>anchor-scope</code> property, which restricts an anchor name to a subtree, was not part of the Chrome 125 release and may arrive in a later milestone.</li>
+  <li>Implicit anchors (referencing an anchor without <code>anchor-name</code>, e.g. from a <code>popover</code> invoker relationship) were not fully supported at launch.</li>
+  <li>Some edge cases around out-of-flow elements inside fragmented contexts (e.g. multi-column) may not behave as specified.</li>
+</ul>
+
+<p>
+  <strong>Cross-browser support:</strong> As of mid-2025, CSS anchor positioning
+  is only available in Chromium-based browsers (Chrome and Edge 125+). Firefox
+  has the feature listed as "worth prototyping" and has an open implementation
+  bug, but has not shipped it. Safari / WebKit has not announced a timeline.
+  Developers targeting broader browser support should use a polyfill such as
+  the <a href="https://github.com/oddbird/css-anchor-positioning">OddBird CSS Anchor Positioning polyfill</a>
+  as a progressive enhancement fallback.
+</p></div>
+    </section>
+
+    <section class="section" id="sec-sample">
+      <h2>Full sample</h2>
+      <div class="body"><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;CSS Anchor Positioning — Full Sample&lt;/title&gt;
+  &lt;style&gt;
+    /* ── Reset &amp; page layout ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3rem;
+      padding: 4rem 2rem;
+      background: #f0f4f8;
+      color: #1a202c;
+    }
+
+    h1 { font-size: 1.5rem; text-align: center; }
+    p.note {
+      font-size: 0.85rem;
+      color: #555;
+      text-align: center;
+      max-width: 54ch;
+    }
+
+    /* ═══════════════════════════════════════════════
+       DEMO 1 — Basic tooltip above an anchor button
+    ═══════════════════════════════════════════════ */
+    .demo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .demo-label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #4a5568;
+    }
+
+    /* Anchor element — the reference point */
+    #btn-anchor {
+      anchor-name: --my-btn;          /* register this element as an anchor */
+      padding: 0.6rem 1.4rem;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    #btn-anchor:hover { background: #4338ca; }
+
+    /* Tooltip — positioned relative to the anchor */
+    #tooltip {
+      /* Attach to the named anchor */
+      position-anchor: --my-btn;
+
+      /* Take it out of normal flow so anchor() values work */
+      position: absolute;
+
+      /*
+        Place the tooltip's bottom edge at the anchor's top edge,
+        and horizontally centre it over the anchor.
+      */
+      bottom: anchor(top);
+      left: anchor(center);
+      translate: -50% 0;             /* shift left by half its own width */
+      margin-bottom: 8px;            /* gap between tooltip and button   */
+
+      /*
+        position-try-fallbacks lets the browser flip the tooltip
+        to below the button if there is not enough space above.
+      */
+      position-try-fallbacks: flip-block;
+
+      background: #1a202c;
+      color: #fff;
+      padding: 0.4rem 0.75rem;
+      border-radius: 5px;
+      font-size: 0.875rem;
+      white-space: nowrap;
+      pointer-events: none;
+
+      /* Hidden by default; shown via :has() or JS toggle */
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    /* Small arrow pointing down toward the button */
+    #tooltip::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      translate: -50% 0;
+      border: 5px solid transparent;
+      border-top-color: #1a202c;
+    }
+
+    /* Show tooltip when button is focused or hovered (no JS needed) */
+    #btn-anchor:hover + #tooltip,
+    #btn-anchor:focus-visible + #tooltip {
+      opacity: 1;
+    }
+
+
+    /* ═══════════════════════════════════════════════
+       DEMO 2 — Context menu anchored to a trigger
+    ═══════════════════════════════════════════════ */
+    .menu-wrapper {
+      position: relative;   /* contains the absolutely-positioned menu */
+    }
+
+    #menu-trigger {
+      anchor-name: --menu-btn;
+      padding: 0.6rem 1.4rem;
+      background: #0891b2;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    #menu-trigger:hover { background: #0e7490; }
+
+    #context-menu {
+      position-anchor: --menu-btn;
+      position: absolute;
+
+      /* Align menu's top-left corner with anchor's bottom-left corner */
+      top: anchor(bottom);
+      left: anchor(left);
+      margin-top: 6px;
+
+      /* Flip downward → upward if menu clips the viewport bottom */
+      position-try-fallbacks: flip-block;
+
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      min-width: 160px;
+      list-style: none;
+      padding: 0.4rem 0;
+      z-index: 10;
+
+      /* Toggle visibility via JS; keep hidden by default */
+      display: none;
+    }
+    #context-menu.open { display: block; }
+
+    #context-menu li a {
+      display: block;
+      padding: 0.45rem 1rem;
+      text-decoration: none;
+      color: #1a202c;
+      font-size: 0.9rem;
+    }
+    #context-menu li a:hover {
+      background: #f1f5f9;
+    }
+
+
+    /* ═══════════════════════════════════════════════
+       DEMO 3 — Popover anchored with the Popover API
+    ═══════════════════════════════════════════════ */
+    #popover-trigger {
+      anchor-name: --pop-btn;
+      padding: 0.6rem 1.4rem;
+      background: #059669;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    #popover-trigger:hover { background: #047857; }
+
+    #my-popover {
+      /* Popover API resets position; re-establish anchor positioning */
+      position-anchor: --pop-btn;
+      position: absolute;
+      inset: auto;             /* clear browser default insets */
+
+      top: anchor(bottom);
+      left: anchor(center);
+      translate: -50% 0;
+      margin-top: 8px;
+
+      position-try-fallbacks: flip-block;
+
+      background: #fff;
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      padding: 1rem 1.25rem;
+      max-width: 240px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    #my-popover h2 {
+      font-size: 1rem;
+      margin-bottom: 0.4rem;
+      color: #065f46;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;h1&gt;CSS Anchor Positioning — End-to-End Demo&lt;/h1&gt;
+  &lt;p class="note"&gt;
+    Three independent demonstrations: a hover tooltip, a JS-toggled context
+    menu, and a native &lt;code&gt;&amp;lt;popover&amp;gt;&lt;/code&gt; panel — all positioned with
+    CSS Anchor Positioning.
+  &lt;/p&gt;
+
+
+  &lt;!-- ── DEMO 1: Tooltip ── --&gt;
+  &lt;div class="demo"&gt;
+    &lt;span class="demo-label"&gt;Demo 1 — Hover / Focus Tooltip&lt;/span&gt;
+
+    &lt;!--
+      The tooltip must be an immediately following sibling so the
+      CSS adjacent-sibling combinator (+) can show it on hover.
+    --&gt;
+    &lt;button id="btn-anchor"&gt;Hover or focus me&lt;/button&gt;
+    &lt;div id="tooltip" role="tooltip"&gt;Anchored tooltip ✨&lt;/div&gt;
+  &lt;/div&gt;
+
+
+  &lt;!-- ── DEMO 2: Context menu ── --&gt;
+  &lt;div class="demo"&gt;
+    &lt;span class="demo-label"&gt;Demo 2 — Context Menu&lt;/span&gt;
+
+    &lt;div class="menu-wrapper"&gt;
+      &lt;button id="menu-trigger" aria-haspopup="true" aria-expanded="false"&gt;
+        Open menu ▾
+      &lt;/button&gt;
+
+      &lt;ul id="context-menu" role="menu"&gt;
+        &lt;li role="menuitem"&gt;&lt;a href="#"&gt;✏️ Edit&lt;/a&gt;&lt;/li&gt;
+        &lt;li role="menuitem"&gt;&lt;a href="#"&gt;📋 Duplicate&lt;/a&gt;&lt;/li&gt;
+        &lt;li role="menuitem"&gt;&lt;a href="#"&gt;🗑️ Delete&lt;/a&gt;&lt;/li&gt;
+        &lt;li role="menuitem"&gt;&lt;a href="#"&gt;🔗 Copy link&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+
+  &lt;!-- ── DEMO 3: Popover API ── --&gt;
+  &lt;div class="demo"&gt;
+    &lt;span class="demo-label"&gt;Demo 3 — Popover API&lt;/span&gt;
+
+    &lt;!--
+      popovertarget wires the button to the popover automatically;
+      no JavaScript required to toggle it.
+    --&gt;
+    &lt;button id="popover-trigger" popovertarget="my-popover"&gt;
+      Toggle popover
+    &lt;/button&gt;
+
+    &lt;div id="my-popover" popover&gt;
+      &lt;h2&gt;Anchored Popover&lt;/h2&gt;
+      &lt;p&gt;
+        This panel uses the native Popover API together with CSS Anchor
+        Positioning. It escapes any &lt;code&gt;overflow: hidden&lt;/code&gt; parent
+        because popovers render in the top layer.
+      &lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+
+  &lt;!-- ── JavaScript (only needed for Demo 2) ── --&gt;
+  &lt;script&gt;
+    // Demo 2 — toggle the context menu open/closed
+    const trigger = document.getElementById('menu-trigger');
+    const menu    = document.getElementById('context-menu');
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = menu.classList.toggle('open');
+      trigger.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener('click', () => {
+      menu.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    });
+
+    // Close menu on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        menu.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.focus();
+      }
+    });
+  &lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre></div>
+    </section>
+
+    <section class="section" id="sec-related">
+      <h2>Related</h2>
+      <div class="body"><ul>
+  <li><strong>CSS Positioned Layout (<code>position</code> property)</strong> — Anchor positioning builds on top of CSS absolute and fixed positioning; an anchored element must itself be absolutely or fixed positioned to use anchor-derived inset values.</li>
+  <li><strong>CSS <code>inset</code> and logical properties</strong> — The <code>anchor()</code> function is used directly inside inset properties (<code>top</code>, <code>right</code>, <code>bottom</code>, <code>left</code>, and their logical equivalents) to compute the positioned element's edges relative to its anchor.</li>
+  <li><strong>CSS <code>@position-try</code> and overflow handling</strong> — The companion <code>@position-try</code> at-rule and <code>position-try-fallbacks</code> property let the browser automatically flip or reposition an anchored element when it would otherwise overflow its containing block or the viewport.</li>
+  <li><strong>Popover API</strong> — The HTML Popover API is the primary use case that motivated anchor positioning; popovers, tooltips, and dropdowns can be tethered to their invoking element declaratively without JavaScript layout logic.</li>
+  <li><strong><code>&lt;dialog&gt;</code> element</strong> — Modal and non-modal dialogs are another natural consumer of anchor positioning, allowing a dialog to be placed relative to a trigger element rather than simply centered in the viewport.</li>
+  <li><strong>CSS <code>position-area</code> (formerly <code>inset-area</code>)</strong> — A grid-based shorthand for describing which region around an anchor an element should occupy, offering a simpler alternative to writing explicit <code>anchor()</code> expressions for common placements.</li>
+  <li><strong>JavaScript-based positioning libraries (Floating UI, Popper.js)</strong> — These libraries have historically filled the gap that anchor positioning now addresses natively; understanding them provides context for what problems the CSS feature solves and what migration paths look like.</li>
+</ul></div>
+    </section>
+  <footer class="byline">generated article · made with <a href="https://github.com/PaulKinlan/agent-do" target="_blank" rel="noopener">agent-do</a> · <a href="https://paul.kinlan.me/" target="_blank" rel="noopener">Paul Kinlan</a></footer>
+</main>
+</body>
+</html>
